@@ -4,6 +4,33 @@ All notable changes to the "Fixora AI" (Revion) extension are documented in this
 
 ---
 
+## [0.3.0] - 2026-12-09
+
+### Revion 2.0 — Smart Code Intelligence, Simplified UX & Safe Auto-Fix
+
+#### 1. Workflow-First 4-Tab Sidebar (`Overview` | `Issues` | `Assistant` | `History`)
+- **Overview Landing Screen**: Shows active file, auto-detected language/framework (React, Express, EJS, Python, Java, etc.), Error/Warning/Suggestion counts, highest-priority finding, and a single primary **Analyze Code** CTA.
+- **Beginner Mode (Default) & Advanced Mode**: Toggle `fixora.uiMode` cleanly between plain-English guided explanations in Beginner Mode and full analyzer/complexity/Git/security tools in Advanced Mode.
+- **High-Contrast, Light & Dark Themes**: Native VS Code variables with `forced-colors` and `body.vscode-high-contrast` borders plus narrow-sidebar responsiveness.
+
+#### 2. One-Click Smart Analysis & EJS Mixed-Language Fix
+- **Unified `fixora.analyzeCode`**: Runs local deterministic, security, and template checks first; deduplicates overlapping diagnostics; stamps `documentVersion`; and optionally runs cloud/Ollama AI deep review.
+- **EJS & Mixed-Language Analyzer (`EjsAnalyzer`)**: Separates `<% %>`, `<%= %>`, `<%- %>`, HTML comments, `<script>`/`<style>` blocks, and multi-line HTML tags so valid Express/EJS templates no longer emit false-positive HTML closing-tag errors while genuinely unclosed EJS tags or HTML elements are caught accurately.
+
+#### 3. Complete `Find → Explain → Preview → Fix → Verify` Loop
+- **Explain**: Structured 4-part guide (`What is wrong`, `Why it happens`, `Impact`, `Recommended solution`) with plain-English Beginner Mode text.
+- **Preview & Conflict Protection**: Multi-line minimal diff preview via `vscode.diff`, `documentVersion` stale-patch rejection, and snippet verification before applying.
+- **Fix, Undo & Real Verification**: Undo last applied fix cleanly; post-fix diagnostic recheck reporting explicit statuses (`issue-resolved`, `issue-persists`, `test-passed`, `test-failed`, `verification-unavailable`) and user-authorized project test runner execution.
+
+#### 4. Upgraded Context-Aware AI & Model Resilience
+- **Inspectable & Removable Context Pills**: Attach files, Git diff, Problems diagnostics, and symbols cleanly with individual `×` removal controls and client-side secret masking.
+- **Google Gemini 3.8 Flash & Streaming 404 Auto-Fallback**: Defaults to `gemini-3.8-flash` and dynamically recovers from retired model 404 errors in both batch and streaming chat modes.
+
+#### 5. Verified Quality Baseline
+- **41 Test Suites / 218 Passing Unit Tests** (`npm test`), zero TypeScript/compile errors, clean `3.68 MB` VSIX build.
+
+---
+
 ## [0.2.0] - 2026-11-22
 
 ### Major Architecture & Intelligence Rebuild (Revion Professional)

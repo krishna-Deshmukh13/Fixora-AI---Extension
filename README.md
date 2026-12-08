@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=FixoraFoundation.fixora-ai"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-Revion%20(Fixora%20AI)-007ACC.svg?style=for-the-badge&logo=visual-studio-code" alt="Visual Studio Marketplace" /></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=FixoraFoundation.fixora-ai"><img src="https://img.shields.io/badge/Status-Officially%20Published-brightgreen.svg?style=for-the-badge" alt="Published Status" /></a>
-  <a href="https://github.com/krishna-Deshmukh13/Fixora-AI---Extension"><img src="https://img.shields.io/badge/Tests-200%20Passed%20(39%20Suites)-success.svg?style=for-the-badge" alt="Tests" /></a>
+  <a href="https://github.com/krishna-Deshmukh13/Fixora-AI---Extension"><img src="https://img.shields.io/badge/Tests-218%20Passed%20(41%20Suites)-success.svg?style=for-the-badge" alt="Tests" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="License" /></a>
 </p>
 
@@ -198,35 +198,21 @@ When you need high-level architectural insight, Revion taps into **Google Gemini
 
 ---
 
-## 🎛️ Interactive Sidebar Dashboard
+## 🎛️ Interactive Sidebar Dashboard (Revion 2.0)
 
-The activity bar panel provides a clean, distraction-free control center with tabbed navigation:
+The activity bar panel follows a streamlined **Find → Understand → Preview → Fix → Verify** developer workflow with Beginner & Advanced presentation modes:
 
 ```
 ┌──────────────────────────────────────────────┐
-│  Revion                               [⚙]    │
-│  Assistant | Review | Issues | History       │
+│  Revion       [Beginner|Adv] [● gemini-3.8]  │
+│  Overview | Issues (3) | Assistant | History │
 ├──────────────────────────────────────────────┤
-│  Live Editor Engines                         │
-│  ⚡ Error Lens               [ ON  |  OFF ]   │
-│  🧠 Code Complexity Lens     [ ON  |  OFF ]   │
-│  🔍 Real-Time Linter         [ ON  |  OFF ]   │
-│  ✨ Prettier Formatter       [ ON  |  OFF ]   │
+│  show.ejs                [EJS Template] Ln 1 │
+│  [ Current File ▾ ] [     Analyze Code     ] │
+│  [x] Include AI deep review  [Ask Assistant] │
 ├──────────────────────────────────────────────┤
-│  Audits & Workflows                          │
-│  • Review Selected Code                      │
-│  • Review Current File                       │
-│  • Review GitHub Pull Request                │
-│  • Generate Unit Tests                       │
-│  • Audit Dependencies (CVE Checker)          │
-│  • Workspace Health Dashboard                │
-│  • Security Audit (OWASP Top 10)             │
-│  • Code Health Audit (Complexity & Dups)     │
-│  • Review Workspace                          │
-│  • Review Git Changes                        │
-│  • Explain Terminal Error & Stack Trace      │
-│  • Install Git Pre-Commit Guard              │
-│  • Export HTML Audit Report                  │
+│   Errors: 1    Warnings: 2    Suggestions: 0 │
+│  Next step: Preview a safe fix or explain.   │
 └──────────────────────────────────────────────┘
 ```
 
@@ -266,9 +252,9 @@ All commands are accessible from the Command Palette (`Ctrl + Shift + P`) under 
 ## 🧪 Rigorous Quality & Verification
 
 Revion has been built and tested with industry-standard test-driven engineering:
-- **39 Comprehensive Test Suites**
-- **200 Passing Unit Tests** with 100% pass rate
-- **Zero-Dependency VSIX Packaging**: Bundled via Esbuild into an ultra-lean binary (~3.6 MB with zero sourcemap leakage).
+- **41 Comprehensive Test Suites**
+- **218 Passing Unit Tests** with 100% pass rate (including Express/EJS mixed-language fixtures, `SmartAnalyzeEngine`, `FixEngine` version/undo/verify checks, and streaming AI fallback tests)
+- **Zero-Dependency VSIX Packaging**: Bundled via Esbuild into an ultra-lean binary (~3.67 MB with zero sourcemap leakage).
 
 To run the test suite locally:
 ```bash
