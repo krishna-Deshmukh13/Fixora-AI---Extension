@@ -7,7 +7,7 @@
   let currentState = {
     isConfigured: false,
     providerType: 'gemini',
-    activeModel: 'gemini-2.0-flash',
+    activeModel: 'gemini-3.8-flash',
     learningMode: false,
     activeFile: null,
     stats: null,
@@ -506,7 +506,7 @@
 
     // Update Model Pill & Status Dot
     if (modelPillText) {
-      modelPillText.textContent = data.activeModel || (data.providerType === 'ollama' ? 'Ollama' : 'Gemini 2.0 Flash');
+      modelPillText.textContent = data.activeModel || (data.providerType === 'ollama' ? 'Ollama' : 'gemini-3.8-flash');
     }
     if (statusDot) {
       statusDot.classList.toggle('disconnected', !data.isConfigured);

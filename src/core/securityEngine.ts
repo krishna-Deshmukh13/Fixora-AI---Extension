@@ -97,7 +97,7 @@ export class SecurityEngine {
           let summaryMessage: string;
           let durationMs = 0;
           let providerName = 'Google Gemini';
-          let modelName = 'gemini-1.5-flash';
+          let modelName: string = BRANDING.DEFAULT_GEMINI_MODEL;
 
           try {
             const aiResult = await this.aiManager.reviewSecurity(

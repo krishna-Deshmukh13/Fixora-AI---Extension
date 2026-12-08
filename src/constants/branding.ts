@@ -36,21 +36,21 @@ export const BRANDING = {
   DIAGNOSTIC_COLLECTION_NAME: 'Revion',
 
   /** Valid AI Models */
-  DEFAULT_GEMINI_MODEL: 'gemini-2.0-flash',
+  DEFAULT_GEMINI_MODEL: 'gemini-3.8-flash',
   SUPPORTED_GEMINI_MODELS: [
     {
-      id: 'gemini-2.0-flash',
-      label: 'Gemini 2.0 Flash',
-      description: 'Recommended: Google next-gen ultra-fast multimodal model',
+      id: 'gemini-3.8-flash',
+      label: 'Gemini 3.8 Flash',
+      description: 'Recommended: Latest Google Gemini ultra-fast multimodal model',
     },
     {
-      id: 'gemini-1.5-flash',
-      label: 'Gemini 1.5 Flash',
-      description: 'Lightweight, stable, and fast code analysis',
+      id: 'gemini-2.5-flash',
+      label: 'Gemini 2.5 Flash',
+      description: 'Lightweight, balanced, and fast code analysis',
     },
     {
-      id: 'gemini-1.5-pro',
-      label: 'Gemini 1.5 Pro',
+      id: 'gemini-2.5-pro',
+      label: 'Gemini 2.5 Pro',
       description: 'Deep context reasoning for large codebases and complex bugs',
     },
   ],

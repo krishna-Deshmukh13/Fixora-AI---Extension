@@ -18,10 +18,11 @@ export class GeminiProvider implements AIProvider {
 
   private client: GoogleGenAI;
   private logger = Logger.getInstance();
+  private deprecatedModelFallbackMap = new Map<string, string>();
 
   constructor(
     private apiKey: string,
-    public modelName: string = 'gemini-1.5-flash'
+    public modelName: string = BRANDING.DEFAULT_GEMINI_MODEL
   ) {
     this.client = new GoogleGenAI({ apiKey });
   }
@@ -33,49 +34,60 @@ export class GeminiProvider implements AIProvider {
   public updateCredentials(apiKey: string, modelName?: string): void {
     this.apiKey = apiKey;
     if (modelName) {
-      this.modelName = modelName;
+      this.modelName = this.deprecatedModelFallbackMap.get(modelName) || modelName;
     }
     this.client = new GoogleGenAI({ apiKey });
   }
 
   /**
-   * Helper that executes generateContent with automatic model fallback if a model is deprecated or 404s.
+   * Extracts a recommended replacement model ID from a Google Gemini 404 deprecation message.
    */
-  private async generateContentWithFallback(
-    params: { contents: string; systemInstruction?: string; temperature?: number },
+  private extractRecommendedModel(errorMsg: string, failedModel: string): string | null {
+    const match = errorMsg.match(/(?:use|to)\s+models\/([a-zA-Z0-9._-]+)/i);
+    if (match && match[1] && match[1] !== failedModel) {
+      return match[1];
+    }
+    return null;
+  }
+
+  /**
+   * Executes a Gemini model operation with automatic 429 exponential backoff and 404 model fallback.
+   */
+  private async executeWithModelFallback<T>(
+    operation: (model: string) => Promise<T>,
     abortSignal?: AbortSignal
-  ): Promise<any> {
-    const candidateModels = [
-      this.modelName,
-      'gemini-2.0-flash',
-      'gemini-1.5-flash',
-      'gemini-1.5-pro',
-    ];
-    const uniqueModels = [...new Set(candidateModels)];
+  ): Promise<T> {
+    const initialModel = this.modelName;
+    const queue: string[] = [
+      ...new Set([
+        this.deprecatedModelFallbackMap.get(initialModel) || initialModel,
+        BRANDING.DEFAULT_GEMINI_MODEL,
+        ...BRANDING.SUPPORTED_GEMINI_MODELS.map((m) => m.id),
+        'gemini-2.5-flash',
+        'gemini-2.5-pro',
+      ]),
+    ].filter(Boolean);
+
+    const attempted = new Set<string>();
     let lastError: any;
     const maxRetries = 1;
 
-    for (const model of uniqueModels) {
+    while (queue.length > 0) {
+      const model = queue.shift()!;
+      if (attempted.has(model)) {
+        continue;
+      }
+      attempted.add(model);
+
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
-          const response = await this.executeWithTimeout(
-            () =>
-              this.client.models.generateContent({
-                model,
-                contents: params.contents,
-                config: {
-                  systemInstruction: params.systemInstruction,
-                  responseMimeType: 'application/json',
-                  temperature: params.temperature ?? 0.2,
-                },
-              }),
-            abortSignal
-          );
+          const result = await this.executeWithTimeout(() => operation(model), abortSignal);
           if (this.modelName !== model) {
             this.logger.info(`Switched active Gemini model from ${this.modelName} to ${model}`);
+            this.deprecatedModelFallbackMap.set(initialModel, model);
             this.modelName = model;
           }
-          return response;
+          return result;
         } catch (err: any) {
           lastError = err;
           const msg = String(err?.message || err);
@@ -87,7 +99,9 @@ export class GeminiProvider implements AIProvider {
             !abortSignal?.aborted
           ) {
             const delay = Math.pow(2, attempt) * 500;
-            this.logger.warn(`Gemini rate limit 429 encountered. Backing off ${delay}ms (attempt ${attempt + 1}/${maxRetries})...`);
+            this.logger.warn(
+              `Gemini rate limit 429 encountered. Backing off ${delay}ms (attempt ${attempt + 1}/${maxRetries})...`
+            );
             await new Promise((resolve) => setTimeout(resolve, delay));
             continue;
           }
@@ -99,6 +113,10 @@ export class GeminiProvider implements AIProvider {
             msg.includes('is not found')
           ) {
             this.logger.warn(`Model ${model} unavailable: ${msg}. Attempting next model candidate...`);
+            const recommended = this.extractRecommendedModel(msg, model);
+            if (recommended && !attempted.has(recommended)) {
+              queue.unshift(recommended);
+            }
             break;
           }
           throw err;
@@ -106,6 +124,28 @@ export class GeminiProvider implements AIProvider {
       }
     }
     throw lastError;
+  }
+
+  /**
+   * Helper that executes generateContent with automatic model fallback if a model is deprecated or 404s.
+   */
+  private async generateContentWithFallback(
+    params: { contents: string; systemInstruction?: string; temperature?: number },
+    abortSignal?: AbortSignal
+  ): Promise<any> {
+    return this.executeWithModelFallback(
+      (model) =>
+        this.client.models.generateContent({
+          model,
+          contents: params.contents,
+          config: {
+            systemInstruction: params.systemInstruction,
+            responseMimeType: 'application/json',
+            temperature: params.temperature ?? 0.2,
+          },
+        }),
+      abortSignal
+    );
   }
 
   /**
@@ -307,7 +347,7 @@ export class GeminiProvider implements AIProvider {
   }
 
   /**
-   * Interactive streaming chat generator.
+   * Interactive streaming chat generator with automatic model fallback and rate-limit retries.
    */
   public async streamChat(
     prompt: string,
@@ -317,25 +357,29 @@ export class GeminiProvider implements AIProvider {
   ): Promise<string> {
     try {
       if (typeof (this.client?.models as any)?.generateContentStream === 'function') {
-        const stream = await (this.client.models as any).generateContentStream({
-          model: this.modelName,
-          contents: prompt,
-          config: {
-            systemInstruction,
-            temperature: 0.3,
-          },
-        });
+        return await this.executeWithModelFallback(async (model) => {
+          const stream = await (this.client.models as any).generateContentStream({
+            model,
+            contents: prompt,
+            config: {
+              systemInstruction,
+              temperature: 0.3,
+            },
+          });
 
-        let fullText = '';
-        for await (const chunk of stream) {
-          if (abortSignal?.aborted) {
-            throw new Error('Request was cancelled by the user.');
+          let fullText = '';
+          for await (const chunk of stream) {
+            if (abortSignal?.aborted) {
+              throw new Error('Request was cancelled by the user.');
+            }
+            const text = chunk.text || '';
+            if (text) {
+              fullText += text;
+              onChunk(text);
+            }
           }
-          const text = chunk.text || '';
-          fullText += text;
-          onChunk(text);
-        }
-        return fullText;
+          return fullText;
+        }, abortSignal);
       } else {
         const res = await this.generateContentWithFallback({ contents: prompt, systemInstruction }, abortSignal);
         const text = res.text || '';
@@ -378,6 +422,12 @@ export class GeminiProvider implements AIProvider {
     if (message.includes('ECONNREFUSED') || message.includes('ENOTFOUND') || message.includes('ETIMEDOUT')) {
       throw new Error(
         `Fixora AI: Network connection error (${BRANDING.PRODUCT_NAME}). Please verify your internet connection.`
+      );
+    }
+
+    if (message.includes('404') || message.includes('NOT_FOUND') || message.includes('no longer available')) {
+      throw new Error(
+        `Fixora AI: Selected Gemini model "${this.modelName}" is unavailable or deprecated (${BRANDING.PRODUCT_NAME}). Use "${BRANDING.PRODUCT_NAME}: Select AI Model" to pick a supported model such as ${BRANDING.DEFAULT_GEMINI_MODEL}.`
       );
     }
   }

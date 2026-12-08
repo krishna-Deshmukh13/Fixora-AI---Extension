@@ -10,6 +10,7 @@ import { GeminiProvider } from './providers/geminiProvider';
 import { OllamaProvider } from './providers/ollamaProvider';
 import { AIProvider } from './providers/provider';
 import { Logger } from '../utils/logger';
+import { BRANDING } from '../constants/branding';
 
 /**
  * Central orchestrator for AI operations in Fixora AI.
@@ -61,7 +62,7 @@ export class AIManager {
       );
     }
 
-    const model = config.get<string>('model', 'gemini-1.5-flash');
+    const model = config.get<string>('model', BRANDING.DEFAULT_GEMINI_MODEL);
 
     if (!this.currentProvider || this.currentProvider.id !== 'gemini') {
       this.currentProvider = new GeminiProvider(apiKey, model);

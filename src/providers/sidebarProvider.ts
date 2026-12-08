@@ -343,15 +343,18 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
       }
 
       const chatManager = ChatManager.getInstance();
-      const replyMsg: ChatMessage = {
-        id: `asst-${Date.now()}`,
-        sender: 'assistant',
-        text: '',
-        timestamp: new Date().toISOString(),
-      };
-      this._chatMessages.push(replyMsg);
+      let replyMsg = null as ChatMessage | null;
 
       const replyText = await chatManager.sendMessage(userText, (chunk) => {
+        if (!replyMsg) {
+          replyMsg = {
+            id: `asst-${Date.now()}`,
+            sender: 'assistant',
+            text: '',
+            timestamp: new Date().toISOString(),
+          };
+          this._chatMessages.push(replyMsg);
+        }
         replyMsg.text += chunk;
         this._view?.webview.postMessage({
           type: 'chatChunk',
@@ -361,7 +364,17 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
         });
       });
 
-      replyMsg.text = replyText;
+      if (!replyMsg) {
+        replyMsg = {
+          id: `asst-${Date.now()}`,
+          sender: 'assistant',
+          text: replyText,
+          timestamp: new Date().toISOString(),
+        };
+        this._chatMessages.push(replyMsg);
+      } else {
+        replyMsg.text = replyText;
+      }
       this.broadcastState(false);
       this._view?.webview.postMessage({ type: 'chatResponse', message: replyMsg });
     } catch (err: any) {
@@ -608,7 +621,7 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
       <div class="header-actions">
         <div id="model-pill" class="model-pill" title="Click to switch AI model">
           <span id="status-dot" class="status-dot ${isConfigured ? '' : 'disconnected'}"></span>
-          <span id="model-pill-text">${activeModel || 'Gemini 2.0 Flash'}</span>
+          <span id="model-pill-text">${activeModel || BRANDING.DEFAULT_GEMINI_MODEL}</span>
         </div>
         <button id="btn-settings" class="icon-btn" title="Settings">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

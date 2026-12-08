@@ -354,6 +354,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   font-size: 10.5px;
   color: var(--revion-muted);
   margin-bottom: 4px;

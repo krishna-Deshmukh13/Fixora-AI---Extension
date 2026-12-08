@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=FixoraFoundation.fixora-ai"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-Revion%20(Fixora%20AI)-007ACC.svg?style=for-the-badge&logo=visual-studio-code" alt="Visual Studio Marketplace" /></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=FixoraFoundation.fixora-ai"><img src="https://img.shields.io/badge/Status-Officially%20Published-brightgreen.svg?style=for-the-badge" alt="Published Status" /></a>
-  <a href="https://github.com/krishna-Deshmukh13/Fixora-AI---Extension"><img src="https://img.shields.io/badge/Tests-199%20Passed%20(39%20Suites)-success.svg?style=for-the-badge" alt="Tests" /></a>
+  <a href="https://github.com/krishna-Deshmukh13/Fixora-AI---Extension"><img src="https://img.shields.io/badge/Tests-200%20Passed%20(39%20Suites)-success.svg?style=for-the-badge" alt="Tests" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="License" /></a>
 </p>
 
@@ -90,7 +90,7 @@
 
 **Revion** is a production-grade developer tool for Visual Studio Code authored from scratch by **Krishna Deshmukh**. It eliminates the friction of juggling multiple separate extensions (Error Lens, ESLint, Prettier, CodeMetrics, and AI assistants) by unifying them into a single, cohesive, high-performance developer workspace.
 
-Built with strict **TypeScript**, **VS Code Extension API**, and local AST parsing, Revion features **4 offline core engines** that run with zero internet latency, combined with context-aware AI code review powered by **Google Gemini** (Gemini 2.0 Flash) and local **Ollama** models.
+Built with strict **TypeScript**, **VS Code Extension API**, and local AST parsing, Revion features **4 offline core engines** that run with zero internet latency, combined with context-aware AI code review powered by **Google Gemini** (Gemini 3.8 Flash) and local **Ollama** models.
 
 ---
 
@@ -185,7 +185,7 @@ Validates code on the fly without waiting for external server responses:
 
 ## 🤖 Advanced AI Developer Workflows (Revion Intelligence)
 
-When you need high-level architectural insight, Revion taps into **Google Gemini** (Gemini 2.0 Flash) or local **Ollama** models:
+When you need high-level architectural insight, Revion taps into **Google Gemini** (Gemini 3.8 Flash) or local **Ollama** models:
 - **Interactive Context-Aware Chat**: Real-time streaming conversation panel with automatic context injection (active editor selection, surrounding lines, Problems panel diagnostics, and `@file` workspace references).
 - **GitHub Pull Request Review**: Reviews open PRs directly inside VS Code by fetching unified diffs via the GitHub API, attaching findings to modified lines, and providing safe comment preview before posting.
 - **Dependency Vulnerability Auditor**: Scans `package.json` and `requirements.txt` for known high-risk CVEs (Log4Shell, Prototype Pollution, SSRF, JWT RCE, Open Redirect) with evidence-backed remediation advice.
@@ -267,7 +267,7 @@ All commands are accessible from the Command Palette (`Ctrl + Shift + P`) under 
 
 Revion has been built and tested with industry-standard test-driven engineering:
 - **39 Comprehensive Test Suites**
-- **199 Passing Unit Tests** with 100% pass rate
+- **200 Passing Unit Tests** with 100% pass rate
 - **Zero-Dependency VSIX Packaging**: Bundled via Esbuild into an ultra-lean binary (~3.6 MB with zero sourcemap leakage).
 
 To run the test suite locally:

@@ -142,4 +142,37 @@ describe('GeminiProvider', () => {
       })
     ).rejects.toThrow('Request was cancelled by the user.');
   });
+
+  it('should recover in streamChat when a model returns 404 deprecated with recommended model', async () => {
+    const deprecatedProvider = new GeminiProvider('mock-api-key', 'gemini-2.0-flash');
+    const generateContentStream = vi.fn().mockImplementation(async ({ model }: { model: string }) => {
+      if (model === 'gemini-2.0-flash') {
+        throw new Error(
+          '404 NOT_FOUND: This model models/gemini-2.0-flash is no longer available. Please update your code to use models/gemini-3.8-flash for the latest features and improvements.'
+        );
+      }
+      return (async function* () {
+        yield { text: 'Hello ' };
+        yield { text: 'from Revion!' };
+      })();
+    });
+
+    (deprecatedProvider as any).client = {
+      models: {
+        generateContentStream,
+      },
+    };
+
+    const chunks: string[] = [];
+    const reply = await deprecatedProvider.streamChat('hi', (c) => chunks.push(c));
+
+    expect(reply).toBe('Hello from Revion!');
+    expect(chunks).toEqual(['Hello ', 'from Revion!']);
+    expect(deprecatedProvider.modelName).toBe('gemini-3.8-flash');
+    expect(generateContentStream).toHaveBeenCalledTimes(2);
+
+    // Calling updateCredentials with the old config model should preserve the working fallback
+    deprecatedProvider.updateCredentials('mock-api-key', 'gemini-2.0-flash');
+    expect(deprecatedProvider.modelName).toBe('gemini-3.8-flash');
+  });
 });

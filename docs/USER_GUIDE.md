@@ -189,7 +189,7 @@ Run **`Revion: Explain Terminal Error`** from the Command Palette (`Ctrl + Shift
 ## 10. Configuring Settings
 
 Access Revion settings via `File > Preferences > Settings` (or the gear icon in Revion's header) and search for `fixora`:
-- `fixora.model`: Active Gemini model (`gemini-2.0-flash` [default], `gemini-1.5-flash`, `gemini-1.5-pro`).
+- `fixora.model`: Active Gemini model (`gemini-3.8-flash` [default], `gemini-2.5-flash`, `gemini-2.5-pro`).
 - `fixora.provider`: Switch between `gemini` and `ollama`.
 - `fixora.ollama.model`: Selected local Ollama model (`codellama`, `deepseek-coder`, `llama3`).
 - `fixora.enableErrorLens`: Toggle inline error lens decorations.
