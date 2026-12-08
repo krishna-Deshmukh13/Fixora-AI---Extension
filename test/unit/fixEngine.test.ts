@@ -21,10 +21,14 @@ describe('FixEngine & DiffProvider', () => {
       broadcastState: vi.fn(),
       displayReviewResult: vi.fn(),
       displayError: vi.fn(),
+      setVerificationResult: vi.fn(),
     };
 
     mockDocument = {
       uri: vscode.Uri.file('/workspace/src/app.ts'),
+      fileName: '/workspace/src/app.ts',
+      languageId: 'typescript',
+      version: 3,
       getText: vi.fn().mockReturnValue('line 1\nlet x = 42;\nline 3\nline 4\n'),
       lineCount: 4,
       lineAt: vi.fn().mockImplementation((lineNum: number) => ({
@@ -114,6 +118,93 @@ describe('FixEngine & DiffProvider', () => {
         expect.anything(),
         expect.stringContaining('Revion Fix Preview'),
         expect.anything()
+      );
+    });
+
+    it('should reject stale fixes when documentVersion no longer matches', async () => {
+      const engine = FixEngine.initialize(mockAiManager, mockSidebarProvider);
+      const staleFinding: ReviewFinding = {
+        id: 'finding-stale',
+        title: 'Stale issue',
+        severity: 'warning',
+        category: 'bug',
+        filePath: '/workspace/src/app.ts',
+        line: 2,
+        explanation: 'Old issue',
+        whyItMatters: 'Stale',
+        suggestedSolution: 'Fix',
+        suggestedFix: 'const x = 42;',
+        confidence: 0.9,
+        source: 'static',
+        documentVersion: 1, // mockDocument.version is 3
+      };
+
+      const applied = await engine.applyFix(staleFinding);
+      expect(applied).toBe(false);
+      expect(vscode.workspace.applyEdit).not.toHaveBeenCalled();
+    });
+
+    it('should track undo state and revert applied fix cleanly', async () => {
+      const engine = FixEngine.initialize(mockAiManager, mockSidebarProvider);
+      const finding: ReviewFinding = {
+        id: 'finding-undo',
+        title: 'Use const',
+        severity: 'info',
+        category: 'quality',
+        filePath: '/workspace/src/app.ts',
+        line: 2,
+        explanation: 'Use const',
+        whyItMatters: 'Safety',
+        suggestedSolution: 'Use const',
+        suggestedFix: 'const x = 42;',
+        confidence: 0.95,
+        source: 'static',
+        documentVersion: 3,
+      };
+
+      const applied = await engine.applyFix(finding);
+      expect(applied).toBe(true);
+      expect(engine.canUndo()).toBe(true);
+      expect(mockSidebarProvider.setVerificationResult).toHaveBeenCalledWith(
+        expect.objectContaining({
+          findingId: 'finding-undo',
+          status: 'issue-resolved',
+          testsExecuted: false,
+        })
+      );
+
+      const undone = await engine.undoLastFix();
+      expect(undone).toBe(true);
+      expect(engine.canUndo()).toBe(false);
+    });
+
+    it('should handle Reject action during preview without modifying code', async () => {
+      const engine = FixEngine.initialize(mockAiManager, mockSidebarProvider);
+      vi.spyOn(vscode.commands, 'executeCommand').mockResolvedValue(undefined as any);
+      vi.spyOn(vscode.window, 'showInformationMessage').mockResolvedValue('Reject' as any);
+
+      const finding: ReviewFinding = {
+        id: 'finding-reject',
+        title: 'Use const',
+        severity: 'info',
+        category: 'quality',
+        filePath: '/workspace/src/app.ts',
+        line: 2,
+        explanation: 'Use const',
+        whyItMatters: 'Safety',
+        suggestedSolution: 'Use const',
+        suggestedFix: 'const x = 42;',
+        confidence: 0.9,
+        source: 'static',
+      };
+
+      await engine.previewFix(finding);
+      expect(vscode.workspace.applyEdit).not.toHaveBeenCalled();
+      expect(mockSidebarProvider.setVerificationResult).toHaveBeenCalledWith(
+        expect.objectContaining({
+          findingId: 'finding-reject',
+          status: 'verification-unavailable',
+        })
       );
     });
   });
