@@ -1,13 +1,27 @@
-import { ReviewFinding, ReviewResult } from './review';
+import { FixVerificationResult, ReviewFinding, ReviewResult, ReviewScope } from './review';
 import { ErrorExplanationResult } from './providers';
 import { HistoryRecord } from '../history/historyManager';
 
+export type RevionUiMode = 'beginner' | 'advanced';
+
+export interface ChatContextAttachment {
+  id: string;
+  kind: 'active-file' | 'selection' | 'diagnostic' | 'attached-file' | 'git-diff' | 'stack-trace' | 'symbols';
+  label: string;
+  detail?: string;
+  filePath?: string;
+  preview?: string;
+  removable: boolean;
+}
+
 export interface ChatMessage {
   id: string;
+  role?: 'user' | 'assistant';
   sender: 'user' | 'assistant';
   text: string;
   timestamp: string;
   codeBlocks?: Array<{ language: string; code: string }>;
+  contextSummary?: string[];
 }
 
 /**
@@ -15,6 +29,8 @@ export interface ChatMessage {
  */
 export type WebviewToExtensionMessage =
   | { type: 'openDashboard' }
+  | { type: 'analyzeCode'; scope?: ReviewScope; includeAi?: boolean }
+  | { type: 'setUiMode'; mode: RevionUiMode }
   | { type: 'runReviewSelection' }
   | { type: 'runReviewFile' }
   | { type: 'runReviewWorkspace' }
@@ -39,17 +55,28 @@ export type WebviewToExtensionMessage =
   | { type: 'configureApiKey' }
   | { type: 'submitApiKey'; apiKey: string }
   | { type: 'switchToOllama' }
+  | { type: 'testConnection' }
   | { type: 'runSampleReview' }
   | { type: 'openSettings' }
-  | { type: 'selectModel'; model: string }
+  | { type: 'selectModel'; model?: string }
   | { type: 'toggleLearningMode'; enabled: boolean }
   | { type: 'explainFinding'; findingId: string }
   | { type: 'previewFix'; findingId: string }
   | { type: 'applyFix'; findingId: string }
+  | { type: 'rejectFix'; findingId: string }
+  | { type: 'undoFix' }
+  | { type: 'runVerificationTests' }
+  | { type: 'ignoreFinding'; findingId: string }
   | { type: 'jumpToCode'; filePath: string; line: number; column?: number }
   | { type: 'sendChatMessage'; text: string }
+  | { type: 'cancelChatGeneration' }
+  | { type: 'attachFileToChat' }
+  | { type: 'attachContextKind'; kind: 'git-diff' | 'diagnostic' | 'symbols' }
+  | { type: 'removeChatContext'; contextId: string }
   | { type: 'clearChat' }
   | { type: 'loadHistoryRun'; recordId: string }
+  | { type: 'exportHistoryRecord'; recordId: string; format: 'json' | 'html' }
+  | { type: 'deleteHistoryRecord'; recordId: string }
   | { type: 'clearHistory' }
   | { type: 'requestInitialState' };
 
@@ -64,7 +91,15 @@ export type ExtensionToWebviewMessage =
         providerType: 'gemini' | 'ollama';
         activeModel: string;
         learningMode: boolean;
-        activeFile?: { name: string; path: string; line: number } | null;
+        uiMode: RevionUiMode;
+        analysisStatus?: string;
+        activeFile?: {
+          name: string;
+          path: string;
+          line: number;
+          languageName?: string;
+          framework?: string;
+        } | null;
         errorLensEnabled?: boolean;
         complexityLensEnabled?: boolean;
         formatterEnabled?: boolean;
@@ -84,10 +119,15 @@ export type ExtensionToWebviewMessage =
           filePath?: string;
           line?: number;
         } | null;
+        lastVerification?: FixVerificationResult | null;
+        canUndoFix?: boolean;
         history?: HistoryRecord[];
         chatMessages?: ChatMessage[];
+        chatContextAttachments?: ChatContextAttachment[];
+        connectionStatus?: { ok: boolean; message: string } | null;
         isLoading: boolean;
         loadingMessage?: string;
+        isChatStreaming?: boolean;
       };
     }
   | {
@@ -101,6 +141,12 @@ export type ExtensionToWebviewMessage =
   | {
       type: 'chatResponse';
       message: ChatMessage;
+    }
+  | {
+      type: 'chatChunk';
+      messageId: string;
+      chunk: string;
+      fullText: string;
     }
   | {
       type: 'errorExplained';
@@ -118,4 +164,8 @@ export type ExtensionToWebviewMessage =
         originalCode: string;
         suggestedFix: string;
       };
+    }
+  | {
+      type: 'verificationUpdated';
+      data: FixVerificationResult;
     };

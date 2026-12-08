@@ -46,6 +46,13 @@ describe('SidebarProvider & Webview Foundation', () => {
     expect(html).toContain("script-src 'nonce-test-nonce-fixed'");
     expect(html).toContain("default-src 'none'");
     expect(html).toContain("Revion");
+    expect(html).toContain("tab-overview");
+    expect(html).toContain("tab-issues");
+    expect(html).toContain("tab-assistant");
+    expect(html).toContain("tab-history");
+    expect(html).toContain("btn-analyze-code");
+    expect(html).toContain("btn-mode-beginner");
+    expect(html).toContain("btn-mode-advanced");
     expect(html).toContain("toggle-linter");
     expect(html).toContain("toggle-error-lens");
     expect(html).toContain("toggle-complexity-lens");
@@ -87,6 +94,12 @@ describe('SidebarProvider & Webview Foundation', () => {
 
     await provider.handleWebviewMessage({ type: 'clearDiagnostics' });
     expect(executeCommandSpy).toHaveBeenCalledWith('fixora.clearDiagnostics');
+
+    await provider.handleWebviewMessage({ type: 'analyzeCode', scope: 'file', includeAi: false });
+    expect(executeCommandSpy).toHaveBeenCalledWith('fixora.analyzeCode', {
+      scope: 'file',
+      includeAi: false,
+    });
   });
 
   it('should update stats and recent files upon displayReviewResult', () => {

@@ -29,6 +29,7 @@ export interface ReviewFinding {
   endLine?: number;
   endColumn?: number;
   explanation: string;
+  plainExplanation?: string;
   whyItMatters: string;
   suggestedSolution: string;
   originalCodeSnippet?: string;
@@ -39,6 +40,32 @@ export interface ReviewFinding {
   analyzerName?: string;
   conceptName?: string;
   learningNote?: string;
+  documentVersion?: number;
+  ignored?: boolean;
+}
+
+export type FixVerificationStatus =
+  | 'fix-applied'
+  | 'diagnostics-rechecked'
+  | 'issue-resolved'
+  | 'issue-persists'
+  | 'test-passed'
+  | 'test-failed'
+  | 'verification-unavailable';
+
+export interface FixVerificationResult {
+  findingId: string;
+  filePath: string;
+  status: FixVerificationStatus;
+  summary: string;
+  remainingIssuesCount: number;
+  originalIssueResolved: boolean;
+  testCommand?: string;
+  testOutput?: string;
+  testsExecuted: boolean;
+  testsPassed?: boolean;
+  canOfferTestRun?: boolean;
+  timestamp: string;
 }
 
 /**

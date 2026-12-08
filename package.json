@@ -55,6 +55,11 @@
   "contributes": {
     "commands": [
       {
+        "command": "fixora.analyzeCode",
+        "title": "Analyze Code",
+        "category": "Revion"
+      },
+      {
         "command": "fixora.openDashboard",
         "title": "Open Assistant",
         "category": "Revion"
@@ -234,7 +239,7 @@
         {
           "type": "webview",
           "id": "fixora.sidebar",
-          "name": "Assistant"
+          "name": "Code Intelligence"
         }
       ]
     },
@@ -260,6 +265,9 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "fixora.analyzeCode"
+        },
         {
           "command": "fixora.openDashboard"
         },
@@ -396,6 +404,19 @@
     "configuration": {
       "title": "Revion",
       "properties": {
+        "fixora.uiMode": {
+          "type": "string",
+          "default": "beginner",
+          "enum": [
+            "beginner",
+            "advanced"
+          ],
+          "enumDescriptions": [
+            "Beginner Mode: Plain-English explanations, guided next steps, and simplified controls",
+            "Advanced Mode: Full analyzer selection, severity filters, complexity metrics, and Git/security tools"
+          ],
+          "description": "Presentation complexity level for the Revion sidebar."
+        },
         "fixora.provider": {
           "type": "string",
           "default": "gemini",

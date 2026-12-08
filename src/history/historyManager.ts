@@ -47,6 +47,15 @@ export class HistoryManager {
     const primaryFile = result.filesAnalyzed[0] || 'Unknown';
     const fileName = primaryFile.split(/[\\/]/).pop() || 'Unknown';
 
+    // Strip bulky source code snippets to avoid persisting sensitive source code unnecessarily
+    const sanitizedResult: ReviewResult = {
+      ...result,
+      findings: (result.findings || []).map((f) => ({
+        ...f,
+        originalCodeSnippet: undefined,
+      })),
+    };
+
     const newRecord: HistoryRecord = {
       id: `history-${Date.now()}`,
       timestamp: result.timestamp,
@@ -55,7 +64,7 @@ export class HistoryManager {
       totalIssues: result.totalIssues,
       criticalCount: result.criticalCount,
       warningCount: result.warningCount,
-      result,
+      result: sanitizedResult,
     };
 
     history.unshift(newRecord);
@@ -115,6 +124,15 @@ export class HistoryManager {
       return JSON.stringify(rec || {}, null, 2);
     }
     return JSON.stringify(this.getHistory(), null, 2);
+  }
+
+  /**
+   * Delete a specific history record by ID.
+   */
+  public async deleteRecord(id: string): Promise<void> {
+    const updated = this.getHistory().filter((rec) => rec.id !== id);
+    await this.context.globalState.update(HistoryManager.STORAGE_KEY, updated);
+    this.logger.info(`Deleted review history record ${id}.`);
   }
 
   /**
