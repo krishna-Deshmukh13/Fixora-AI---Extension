@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { AIManager } from '../ai/aiManager';
 import { ReviewFinding } from '../types';
 import { Logger } from '../utils/logger';
+import { EjsAnalyzer } from '../linter/ejsAnalyzer';
 
 /**
  * Smart Bug Detector combining high-speed deterministic heuristic rules with semantic AI analysis.
@@ -267,25 +268,7 @@ export class BugDetector {
         }
       }
 
-      // 9. HTML: Missing alt attribute on <img>
-      if (languageId === 'html') {
-        if (/<img\b(?![^>]*\balt=)[^>]*>/i.test(lineText)) {
-          findings.push({
-            id: `det-html-img-alt-${lineNumber}`,
-            title: 'Missing Image "alt" Attribute (Accessibility)',
-            severity: 'warning',
-            category: 'quality',
-            filePath,
-            line: lineNumber,
-            column: lineText.indexOf('<img') + 1,
-            explanation: 'HTML <img> tag is missing an "alt" attribute required for screen readers and SEO.',
-            whyItMatters: 'Violates WCAG 2.1 accessibility guidelines and hinders visually impaired users.',
-            suggestedSolution: 'Provide a descriptive alt attribute (e.g. alt="Company Logo").',
-            confidence: 0.96,
-            source: 'static',
-          });
-        }
-      }
+      // 9. HTML & EJS mixed templates handled cleanly by multi-line EjsAnalyzer outside line loop
 
       // 10. Java: String comparison with ==
       if (languageId === 'java') {
@@ -326,6 +309,11 @@ export class BugDetector {
           });
         }
       }
+    }
+
+    if (languageId === 'ejs' || languageId === 'html' || filePath.toLowerCase().endsWith('.ejs')) {
+      const isEjs = languageId === 'ejs' || filePath.toLowerCase().endsWith('.ejs') || /<%[=\-_#]?[\s\S]*?%>/.test(code);
+      findings.push(...EjsAnalyzer.analyze(code, filePath, isEjs));
     }
 
     return findings;

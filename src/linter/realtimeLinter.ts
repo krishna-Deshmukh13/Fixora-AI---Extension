@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { Logger } from '../utils/logger';
 import { BRANDING } from '../constants/branding';
 import { FileUtils } from '../utils/fileUtils';
+import { EjsAnalyzer } from './ejsAnalyzer';
 
 export interface LinterFix {
   title: string;
@@ -15,6 +16,7 @@ export const SUPPORTED_LINTER_LANGUAGES = [
   'javascriptreact',
   'typescriptreact',
   'html',
+  'ejs',
   'css',
   'scss',
   'less',
@@ -196,7 +198,8 @@ export class RealtimeLinter implements vscode.CodeActionProvider, vscode.HoverPr
     }
 
     const langId = document.languageId.toLowerCase();
-    const isSupported = SUPPORTED_LINTER_LANGUAGES.includes(langId);
+    const isEjsFile = filePath.toLowerCase().endsWith('.ejs') || langId === 'ejs';
+    const isSupported = SUPPORTED_LINTER_LANGUAGES.includes(langId) || isEjsFile;
 
     if (!isSupported) {
       return [];
@@ -224,12 +227,14 @@ export class RealtimeLinter implements vscode.CodeActionProvider, vscode.HoverPr
     }
 
     // Multi-Language Dispatch
-    if (['javascript', 'typescript', 'javascriptreact', 'typescriptreact'].includes(langId)) {
+    if (isEjsFile) {
+      this.lintHtml(document, code, diagnostics, seenHashes, true);
+    } else if (['javascript', 'typescript', 'javascriptreact', 'typescriptreact'].includes(langId)) {
       this.lintJavaScriptAndTypeScript(document, code, diagnostics, seenHashes);
     } else if (langId === 'python') {
       this.lintPython(document, code, diagnostics, seenHashes);
     } else if (langId === 'html') {
-      this.lintHtml(document, code, diagnostics, seenHashes);
+      this.lintHtml(document, code, diagnostics, seenHashes, /<%[=\-_#]?[\s\S]*?%>/.test(code));
     } else if (['css', 'scss', 'less'].includes(langId)) {
       this.lintCss(document, code, diagnostics, seenHashes);
     } else if (langId === 'java') {
@@ -507,96 +512,61 @@ export class RealtimeLinter implements vscode.CodeActionProvider, vscode.HoverPr
   }
 
   // ==========================================
-  // 3. HTML Syntax & Accessibility
+  // 3. HTML & Mixed-Language EJS Templates
   // ==========================================
   private lintHtml(
     doc: vscode.TextDocument,
     code: string,
     diagnostics: vscode.Diagnostic[],
-    seen: Set<string>
+    seen: Set<string>,
+    isEjsTemplate = false
   ): void {
+    const filePath = doc.fileName || doc.uri?.fsPath || 'template.html';
+    const findings = EjsAnalyzer.analyze(code, filePath, isEjsTemplate);
     const lines = code.split(/\r?\n/);
-    const tagStack: { tag: string; line: number }[] = [];
-    const voidTags = new Set([
-      'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
-    ]);
 
-    lines.forEach((lineText, lineIdx) => {
-      // 1. Rule: img tags without alt
-      const imgRegex = /<img\b([^>]*)>/gi;
-      let imgMatch: RegExpExecArray | null;
-      while ((imgMatch = imgRegex.exec(lineText)) !== null) {
-        const attrs = imgMatch[1];
-        if (!/\balt\s*=/i.test(attrs)) {
-          const range = this.createClampedRange(doc, lineIdx, imgMatch.index, imgMatch.index + imgMatch[0].length);
-          const diag = this.createDiagnostic(
-            range,
-            "Images must have an 'alt' attribute for accessibility compliance (WCAG 1.1.1 / HTMLHint)",
-            vscode.DiagnosticSeverity.Warning,
-            'html-img-alt',
-            BRANDING.PRODUCT_NAME,
-            seen
-          );
-          if (diag) {
-            diagnostics.push(diag);
-            const fixedTag = imgMatch[0].replace(/<img\b/i, '<img alt=""');
-            this.registerFix(doc.uri, diag, 'Add empty alt="" attribute', fixedTag, range);
+    for (const f of findings) {
+      const lineIdx = Math.max(0, f.line - 1);
+      const colIdx = Math.max(0, (f.column || 1) - 1);
+      const lineText = lines[lineIdx] || '';
+      const range = this.createClampedRange(doc, lineIdx, colIdx, Math.max(colIdx + 1, lineText.length));
+      const severity =
+        f.severity === 'critical'
+          ? vscode.DiagnosticSeverity.Error
+          : vscode.DiagnosticSeverity.Warning;
+      const canonicalCode = f.id.startsWith('html-img-alt')
+        ? 'html-img-alt'
+        : f.id.startsWith('html-deprecated')
+          ? 'html-deprecated-tag'
+          : f.id.startsWith('html-unclosed') || f.id.startsWith('html-unexpected-close')
+            ? 'html-mismatched-tag'
+            : f.id;
+      const diag = this.createDiagnostic(
+        range,
+        `${f.title}: ${f.explanation}`,
+        severity,
+        canonicalCode,
+        BRANDING.PRODUCT_NAME,
+        seen
+      );
+      if (diag) {
+        diagnostics.push(diag);
+        if (f.id.startsWith('html-img-alt')) {
+          const imgMatch = lineText.match(/<img\b[^>]*>/i);
+          if (imgMatch && imgMatch[0]) {
+            const imgStart = lineText.indexOf(imgMatch[0]);
+            const imgRange = this.createClampedRange(doc, lineIdx, imgStart, imgStart + imgMatch[0].length);
+            this.registerFix(
+              doc.uri,
+              diag,
+              'Add empty alt="" attribute',
+              imgMatch[0].replace(/<img\b/i, '<img alt=""'),
+              imgRange
+            );
           }
         }
       }
-
-      // 2. Rule: Deprecated tags (<center>, <font>, <marquee>, <strike>)
-      const depRegex = /<(center|font|marquee|strike|big)\b/gi;
-      let depMatch: RegExpExecArray | null;
-      while ((depMatch = depRegex.exec(lineText)) !== null) {
-        const tagName = depMatch[1].toLowerCase();
-        const range = this.createClampedRange(doc, lineIdx, depMatch.index, depMatch.index + depMatch[0].length);
-        const diag = this.createDiagnostic(
-          range,
-          `The '<${tagName}>' is obsolete in modern HTML5. Use modern CSS layout and styling instead.`,
-          vscode.DiagnosticSeverity.Warning,
-          'html-deprecated-tag',
-          BRANDING.PRODUCT_NAME,
-          seen
-        );
-        if (diag) {
-          diagnostics.push(diag);
-        }
-      }
-
-      // 3. Simple unclosed tag tracking
-      const tagOpenRegex = /<([a-zA-Z0-9_-]+)(?:\s+[^>]*)?(?<!\/)>/g;
-      let openMatch: RegExpExecArray | null;
-      while ((openMatch = tagOpenRegex.exec(lineText)) !== null) {
-        const t = openMatch[1].toLowerCase();
-        if (!voidTags.has(t) && !lineText.includes(`</${t}>`)) {
-          tagStack.push({ tag: t, line: lineIdx });
-        }
-      }
-
-      const tagCloseRegex = /<\/([a-zA-Z0-9_-]+)>/g;
-      let closeMatch: RegExpExecArray | null;
-      while ((closeMatch = tagCloseRegex.exec(lineText)) !== null) {
-        const t = closeMatch[1].toLowerCase();
-        const top = tagStack[tagStack.length - 1];
-        if (top && top.tag === t) {
-          tagStack.pop();
-        } else if (tagStack.length > 0) {
-          const range = this.createClampedRange(doc, lineIdx, closeMatch.index, closeMatch.index + closeMatch[0].length);
-          const diag = this.createDiagnostic(
-            range,
-            `Unexpected closing tag '</${t}>'. Expected closing tag for '<${top ? top.tag : 'unknown'}'.`,
-            vscode.DiagnosticSeverity.Error,
-            'html-mismatched-tag',
-            BRANDING.PRODUCT_NAME,
-            seen
-          );
-          if (diag) {
-            diagnostics.push(diag);
-          }
-        }
-      }
-    });
+    }
   }
 
   // ==========================================

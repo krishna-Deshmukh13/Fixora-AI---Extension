@@ -23,6 +23,7 @@ import { ChatManager } from './ai/chatManager';
 import { GitHubPrReviewer } from './git/githubPrReviewer';
 import { TestGeneratorEngine } from './core/testGeneratorEngine';
 import { WorkspaceHealthService } from './core/workspaceHealth';
+import { SmartAnalyzeEngine } from './core/smartAnalyzeEngine';
 
 /**
  * Revion Extension Activation Entry Point.
@@ -45,6 +46,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   PerformanceEngine.initialize(aiManager, sidebarProvider);
   FixEngine.initialize(aiManager, sidebarProvider);
   WorkspaceReviewEngine.initialize(reviewEngine, sidebarProvider, historyManager);
+  SmartAnalyzeEngine.initialize(aiManager, sidebarProvider, historyManager);
   ChatManager.initialize(aiManager);
   GitHubPrReviewer.initialize(aiManager);
   TestGeneratorEngine.initialize(aiManager);
@@ -75,6 +77,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         { scheme: 'file', language: 'javascriptreact' },
         { scheme: 'file', language: 'typescriptreact' },
         { scheme: 'file', language: 'html' },
+        { scheme: 'file', language: 'ejs' },
         { scheme: 'file', language: 'css' },
         { scheme: 'file', language: 'scss' },
         { scheme: 'file', language: 'less' },

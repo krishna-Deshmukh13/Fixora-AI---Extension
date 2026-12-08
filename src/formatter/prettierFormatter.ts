@@ -107,6 +107,14 @@ export class PrettierFormatter
       return [];
     }
 
+    if (
+      document.languageId.toLowerCase() === 'ejs' ||
+      (document.fileName && document.fileName.toLowerCase().endsWith('.ejs'))
+    ) {
+      this.logger.debug('Skipped Prettier HTML formatter on EJS template to preserve template delimiters.');
+      return [];
+    }
+
     const parserConfig = this.resolveParserAndPlugins(document.languageId, document.fileName);
     if (!parserConfig) {
       this.logger.warn(`No formatter parser registered for language "${document.languageId}"`);

@@ -25,6 +25,7 @@ import { TestGeneratorEngine } from '../core/testGeneratorEngine';
 import { GitHubPrReviewer } from '../git/githubPrReviewer';
 import { DependencyAuditor } from '../security/dependencyAuditor';
 import { WorkspaceHealthService } from '../core/workspaceHealth';
+import { SmartAnalyzeEngine, SmartAnalyzeOptions } from '../core/smartAnalyzeEngine';
 
 /**
  * Register all Revion commands and bind them to the extension lifecycle.
@@ -39,6 +40,13 @@ export function registerAllCommands(
   const register = (disposable: vscode.Disposable) => {
     context.subscriptions.push(disposable);
   };
+
+  // 0. Unified One-Click Smart Analysis (Revion 2.0)
+  register(
+    vscode.commands.registerCommand('fixora.analyzeCode', async (options?: SmartAnalyzeOptions) => {
+      return await SmartAnalyzeEngine.getInstance().analyze(options || { scope: 'file' });
+    })
+  );
 
   // 1. Open Dashboard / Assistant
   register(
@@ -465,5 +473,5 @@ export function registerAllCommands(
     })
   );
 
-  logger.info(`All 33 ${BRANDING.PRODUCT_NAME} commands successfully registered and bound to lifecycle.`);
+  logger.info(`All 34 ${BRANDING.PRODUCT_NAME} commands successfully registered and bound to lifecycle.`);
 }

@@ -3,7 +3,7 @@ import * as path from 'path';
 export interface LanguageInfo {
   id: string;
   name: string;
-  framework?: 'react' | 'nodejs';
+  framework?: 'react' | 'nodejs' | 'express' | 'ejs';
   standardExtension: string;
   isSupported: boolean;
   recommendedAnalyzer?: string;
@@ -58,9 +58,10 @@ export class LanguageDetector {
     '.php': { id: 'php', name: 'PHP', analyzer: 'phpstan' },
     '.phtml': { id: 'php', name: 'PHP Template', analyzer: 'phpstan' },
 
-    // HTML & CSS
+    // HTML, EJS & CSS
     '.html': { id: 'html', name: 'HTML', analyzer: 'htmlhint' },
     '.htm': { id: 'html', name: 'HTML', analyzer: 'htmlhint' },
+    '.ejs': { id: 'ejs', name: 'EJS Template', analyzer: 'ejs' },
     '.css': { id: 'css', name: 'CSS', analyzer: 'stylelint' },
     '.scss': { id: 'scss', name: 'SCSS', analyzer: 'stylelint' },
     '.less': { id: 'less', name: 'LESS', analyzer: 'stylelint' },
@@ -78,11 +79,16 @@ export class LanguageDetector {
 
     let id = vscodeLanguageId || (mapped ? mapped.id : 'plaintext');
     let name = mapped ? mapped.name : (vscodeLanguageId || 'Plain Text');
-    let framework: 'react' | 'nodejs' | undefined;
+    let framework: 'react' | 'nodejs' | 'express' | 'ejs' | undefined;
     let analyzer = mapped ? mapped.analyzer : undefined;
 
-    // Normalize VS Code language IDs
-    if (vscodeLanguageId === 'javascriptreact' || ext === '.jsx') {
+    // Normalize VS Code language IDs & EJS detection
+    if (ext === '.ejs' || vscodeLanguageId === 'ejs' || (id === 'html' && /<%[=\-_#]?[\s\S]*?%>/.test(codeSnippet || ''))) {
+      id = 'ejs';
+      name = 'EJS Template (Express)';
+      framework = 'express';
+      analyzer = 'ejs';
+    } else if (vscodeLanguageId === 'javascriptreact' || ext === '.jsx') {
       framework = 'react';
       name = 'React (JavaScript)';
       id = 'javascriptreact';
@@ -99,6 +105,13 @@ export class LanguageDetector {
       ) {
         framework = 'react';
         name = `React (${id === 'typescript' ? 'TypeScript' : 'JavaScript'})`;
+      } else if (
+        /require\(['"]express['"]\)|from\s+['"]express['"]|\bapp\.(get|post|put|delete|use)\s*\(|res\.render\s*\(/.test(
+          codeSnippet
+        )
+      ) {
+        framework = 'express';
+        name = `Express (${id === 'typescript' ? 'TypeScript' : 'JavaScript'})`;
       } else if (
         /require\(['"](fs|path|http|crypto|os|stream)['"]\)|process\.env|process\.exit/.test(
           codeSnippet
@@ -136,6 +149,7 @@ export class LanguageDetector {
       'cpp',
       'php',
       'html',
+      'ejs',
       'css',
       'scss',
       'less',
