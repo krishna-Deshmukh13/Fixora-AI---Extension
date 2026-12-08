@@ -1,0 +1,30 @@
+<% layout("/layouts/boilerplate") %>
+<div class="show-page-wrapper py-4">
+  <div class="show-hero-container mb-4">
+    <img
+      src="<%= listing.image.url %>"
+      alt="<%= listing.title %>"
+      onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945';"
+    />
+  </div>
+
+  <div class="row g-5">
+    <div class="col-lg-7">
+      <% if (listing.price > 1000 && listing.available !== false) { %>
+        <div class="badge bg-primary">Featured Villa</div>
+      <% } else { %>
+        <div class="badge bg-secondary">Standard Listing</div>
+      <% } %>
+
+      <%- include("../includes/highlights.ejs", { items: listing.highlights }) %>
+
+      <ul>
+        <% for (let review of listing.reviews) { %>
+          <li data-rating="<%= review.rating >= 4 ? 'high' : 'normal' %>">
+            <span><%= review.author.username %></span>
+          </li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</div>
