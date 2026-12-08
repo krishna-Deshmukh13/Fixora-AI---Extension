@@ -55,4 +55,21 @@ describe('ChatManager (Context-Aware AI Chat)', () => {
     chatManager.clearMessages();
     expect(chatManager.getMessages().length).toBe(0);
   });
+
+  it('should allow attaching safe files and reject .env/excluded files', () => {
+    expect(chatManager.attachFile('/workspace/.env')).toBe(false);
+    expect(chatManager.attachFile('/workspace/node_modules/pkg/index.js')).toBe(false);
+    expect(chatManager.attachFile('/workspace/src/app.ts')).toBe(true);
+
+    const pills = chatManager.getContextAttachments();
+    expect(pills.some((p) => p.id === 'file:/workspace/src/app.ts' && p.removable)).toBe(true);
+
+    chatManager.removeContextAttachment('file:/workspace/src/app.ts');
+    expect(chatManager.getContextAttachments().some((p) => p.id === 'file:/workspace/src/app.ts')).toBe(false);
+  });
+
+  it('should propagate errors cleanly without fabricating responses when AI provider fails', async () => {
+    mockAiManager.streamChat.mockRejectedValueOnce(new Error('Provider offline'));
+    await expect(chatManager.sendMessage('Why did this fail?', () => {})).rejects.toThrow('Provider offline');
+  });
 });
