@@ -98,8 +98,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     )
   );
 
-  // Check initial API Key presence asynchronously
+  // Check initial API Key presence & migrate retired legacy Gemini model names cleanly
   try {
+    const cfg = vscode.workspace.getConfiguration(BRANDING.CONFIG_SECTION);
+    const savedModel = cfg.get<string>('model');
+    if (savedModel && ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'].includes(savedModel)) {
+      await cfg.update('model', BRANDING.DEFAULT_GEMINI_MODEL, vscode.ConfigurationTarget.Global);
+      logger.info(`Migrated retired Gemini model "${savedModel}" to "${BRANDING.DEFAULT_GEMINI_MODEL}".`);
+    }
+
     const isConfigured = await aiManager.isConfigured();
     sidebarProvider.setApiKeyConfigured(isConfigured);
     if (isConfigured) {

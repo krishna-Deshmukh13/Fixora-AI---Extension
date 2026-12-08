@@ -93,7 +93,9 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
 
     const isConfigured = this.isApiKeyConfigured();
     const config = vscode.workspace.getConfiguration(BRANDING.CONFIG_SECTION);
-    const activeModel = config.get<string>('model', BRANDING.DEFAULT_GEMINI_MODEL);
+    const rawModel = config.get<string>('model', BRANDING.DEFAULT_GEMINI_MODEL);
+    const retiredModels = new Set(['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro']);
+    const activeModel = retiredModels.has(rawModel) ? BRANDING.DEFAULT_GEMINI_MODEL : rawModel;
     const learningMode = config.get<boolean>('enableLearningMode', false);
 
     webviewView.webview.html = this.getHtmlForWebview(
@@ -585,7 +587,9 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
     const config = vscode.workspace.getConfiguration(BRANDING.CONFIG_SECTION);
     const providerType = config.get<'gemini' | 'ollama'>('provider', 'gemini');
     const isConfigured = this.isApiKeyConfigured();
-    const activeModel = config.get<string>('model', BRANDING.DEFAULT_GEMINI_MODEL);
+    const rawModel = config.get<string>('model', BRANDING.DEFAULT_GEMINI_MODEL);
+    const retiredModels = new Set(['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro']);
+    const activeModel = retiredModels.has(rawModel) ? BRANDING.DEFAULT_GEMINI_MODEL : rawModel;
     const learningMode = config.get<boolean>('enableLearningMode', false);
     const uiMode = config.get<RevionUiMode>('uiMode', 'beginner');
     const errorLensEnabled = ErrorLensManager.getInstance()?.isEnabled() ?? true;

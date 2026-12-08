@@ -71,6 +71,7 @@ export class GeminiProvider implements AIProvider {
     const attempted = new Set<string>();
     let lastError: any;
     const maxRetries = 1;
+    let initialModelRetired = false;
 
     while (queue.length > 0) {
       const model = queue.shift()!;
@@ -84,7 +85,9 @@ export class GeminiProvider implements AIProvider {
           const result = await this.executeWithTimeout(() => operation(model), abortSignal);
           if (this.modelName !== model) {
             this.logger.info(`Switched active Gemini model from ${this.modelName} to ${model}`);
-            this.deprecatedModelFallbackMap.set(initialModel, model);
+            if (initialModelRetired) {
+              this.deprecatedModelFallbackMap.set(initialModel, model);
+            }
             this.modelName = model;
           }
           return result;
@@ -92,18 +95,28 @@ export class GeminiProvider implements AIProvider {
           lastError = err;
           const msg = String(err?.message || err);
 
-          // Retry on 429 rate limit with exponential backoff
-          if (
-            attempt < maxRetries &&
-            (msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED')) &&
-            !abortSignal?.aborted
-          ) {
+          // Retry on 429 rate limit or 503 transient high demand with short backoff
+          const isRateLimit = msg.includes('429') || msg.includes('RESOURCE_EXHAUSTED');
+          const isTransientUnavailable =
+            msg.includes('503') ||
+            msg.includes('UNAVAILABLE') ||
+            msg.includes('high demand') ||
+            msg.includes('overloaded') ||
+            msg.includes('500') ||
+            msg.includes('INTERNAL');
+
+          if (attempt < maxRetries && (isRateLimit || isTransientUnavailable) && !abortSignal?.aborted) {
             const delay = Math.pow(2, attempt) * 500;
             this.logger.warn(
-              `Gemini rate limit 429 encountered. Backing off ${delay}ms (attempt ${attempt + 1}/${maxRetries})...`
+              `Gemini transient error (${isRateLimit ? '429' : '503/500'}) on ${model}. Retrying in ${delay}ms...`
             );
             await new Promise((resolve) => setTimeout(resolve, delay));
             continue;
+          }
+
+          if (isTransientUnavailable) {
+            this.logger.warn(`Model ${model} temporarily unavailable (503). Trying next model candidate...`);
+            break;
           }
 
           if (
@@ -112,6 +125,9 @@ export class GeminiProvider implements AIProvider {
             msg.includes('no longer available') ||
             msg.includes('is not found')
           ) {
+            if (model === initialModel) {
+              initialModelRetired = true;
+            }
             this.logger.warn(`Model ${model} unavailable: ${msg}. Attempting next model candidate...`);
             const recommended = this.extractRecommendedModel(msg, model);
             if (recommended && !attempted.has(recommended)) {
@@ -428,6 +444,17 @@ export class GeminiProvider implements AIProvider {
     if (message.includes('404') || message.includes('NOT_FOUND') || message.includes('no longer available')) {
       throw new Error(
         `Fixora AI: Selected Gemini model "${this.modelName}" is unavailable or deprecated (${BRANDING.PRODUCT_NAME}). Use "${BRANDING.PRODUCT_NAME}: Select AI Model" to pick a supported model such as ${BRANDING.DEFAULT_GEMINI_MODEL}.`
+      );
+    }
+
+    if (
+      message.includes('503') ||
+      message.includes('UNAVAILABLE') ||
+      message.includes('high demand') ||
+      message.includes('overloaded')
+    ) {
+      throw new Error(
+        `Google Gemini is temporarily experiencing high demand (503 Unavailable). Please retry in a few seconds, or switch models / Local Ollama via the model pill.`
       );
     }
   }

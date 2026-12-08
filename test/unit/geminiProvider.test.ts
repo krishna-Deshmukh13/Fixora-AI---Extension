@@ -175,4 +175,28 @@ describe('GeminiProvider', () => {
     deprecatedProvider.updateCredentials('mock-api-key', 'gemini-2.0-flash');
     expect(deprecatedProvider.modelName).toBe('gemini-3.8-flash');
   });
+
+  it('should retry and fall back to another model on 503 UNAVAILABLE high demand', async () => {
+    const busyProvider = new GeminiProvider('mock-api-key', 'gemini-3.8-flash');
+    const generateContentStream = vi.fn().mockImplementation(async ({ model }: { model: string }) => {
+      if (model === 'gemini-3.8-flash') {
+        throw new Error('503 UNAVAILABLE: This model is currently experiencing high demand.');
+      }
+      return (async function* () {
+        yield { text: 'Recovered via backup model.' };
+      })();
+    });
+
+    (busyProvider as any).client = {
+      models: {
+        generateContentStream,
+      },
+    };
+
+    const chunks: string[] = [];
+    const reply = await busyProvider.streamChat('explain this', (c) => chunks.push(c));
+
+    expect(reply).toBe('Recovered via backup model.');
+    expect(busyProvider.modelName).toBe('gemini-2.5-flash');
+  });
 });

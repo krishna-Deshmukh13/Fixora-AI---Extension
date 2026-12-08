@@ -62,7 +62,9 @@ export class AIManager {
       );
     }
 
-    const model = config.get<string>('model', BRANDING.DEFAULT_GEMINI_MODEL);
+    const configuredModel = config.get<string>('model', BRANDING.DEFAULT_GEMINI_MODEL);
+    const retiredModels = new Set(['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro']);
+    const model = retiredModels.has(configuredModel) ? BRANDING.DEFAULT_GEMINI_MODEL : configuredModel;
 
     if (!this.currentProvider || this.currentProvider.id !== 'gemini') {
       this.currentProvider = new GeminiProvider(apiKey, model);
