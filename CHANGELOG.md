@@ -4,9 +4,9 @@ All notable changes to the "Fixora AI" (Revion) extension are documented in this
 
 ---
 
-## [0.3.0] - 2026-12-09
+## [1.0.0] - 2026-12-09
 
-### Revion 2.0 — Smart Code Intelligence, Simplified UX & Safe Auto-Fix
+### Revion — Initial Standalone Release (`Revion.revion`)
 
 #### 1. Workflow-First 4-Tab Sidebar (`Overview` | `Issues` | `Assistant` | `History`)
 - **Overview Landing Screen**: Shows active file, auto-detected language/framework (React, Express, EJS, Python, Java, etc.), Error/Warning/Suggestion counts, highest-priority finding, and a single primary **Analyze Code** CTA.

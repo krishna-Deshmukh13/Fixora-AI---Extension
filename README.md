@@ -10,21 +10,21 @@
 </p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=FixoraFoundation.fixora-ai"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-Revion%20(Fixora%20AI)-007ACC.svg?style=for-the-badge&logo=visual-studio-code" alt="Visual Studio Marketplace" /></a>
-  <a href="https://marketplace.visualstudio.com/items?itemName=FixoraFoundation.fixora-ai"><img src="https://img.shields.io/badge/Status-Officially%20Published-brightgreen.svg?style=for-the-badge" alt="Published Status" /></a>
-  <a href="https://github.com/krishna-Deshmukh13/Fixora-AI---Extension"><img src="https://img.shields.io/badge/Tests-218%20Passed%20(41%20Suites)-success.svg?style=for-the-badge" alt="Tests" /></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=Revion.revion"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-Revion-007ACC.svg?style=for-the-badge&logo=visual-studio-code" alt="Visual Studio Marketplace" /></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=Revion.revion"><img src="https://img.shields.io/badge/Publisher-Revion-brightgreen.svg?style=for-the-badge" alt="Publisher Revion" /></a>
+  <a href="https://github.com/krishna-Deshmukh13/Fixora-AI---Extension"><img src="https://img.shields.io/badge/Tests-219%20Passed%20(41%20Suites)-success.svg?style=for-the-badge" alt="Tests" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="License" /></a>
 </p>
 
 ---
 
-> ### 🚀 Available Now on the Visual Studio Code Marketplace!
-> **Revion (published as Fixora AI) is officially live and available for free to developers worldwide.**  
-> Install directly inside VS Code by searching for **`Revion`** or **`Fixora AI`** in your Extensions panel (`Ctrl + Shift + X`), or run:
+> ### 🚀 Available on the Visual Studio Code Marketplace!
+> **Revion is built for VS Code developers worldwide.**  
+> Install directly inside VS Code by searching for **`Revion`** in your Extensions panel (`Ctrl + Shift + X`), or run:
 > ```bash
-> code --install-extension FixoraFoundation.fixora-ai
+> code --install-extension Revion.revion
 > ```
-> 👉 **[View Live on VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=FixoraFoundation.fixora-ai)**
+> 👉 **[View on VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Revion.revion)**
 
 ---
 

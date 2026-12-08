@@ -1,9 +1,9 @@
 {
-  "name": "fixora-ai",
-  "displayName": "Revion \u2014 Intelligent Code Review & Debugging",
+  "name": "revion",
+  "displayName": "Revion",
   "description": "Find → Understand → Preview → Fix → Verify. Intelligent code review, EJS/mixed-template diagnostics, native Error Lens, complexity metrics, safe diff auto-fixes, and context-aware AI assistant (Google Gemini / local Ollama).",
-  "version": "0.3.0",
-  "publisher": "FixoraFoundation",
+  "version": "1.0.0",
+  "publisher": "Revion",
   "author": {
     "name": "Krishna Deshmukh",
     "email": "krishnadeshmukh721@gmail.com",

@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import { ReportGenerator } from '../../src/reports/reportGenerator';
 import { ReviewResult } from '../../src/types';
+import { BRANDING } from '../../src/constants/branding';
 
 vi.mock('fs', () => ({
   writeFileSync: vi.fn(),
@@ -61,7 +62,7 @@ describe('ReportGenerator', () => {
     expect(html).toContain('Dangerous SQL &lt;script&gt;alert(1)&lt;/script&gt;');
     expect(html).toContain('&quot;rawInput&quot; &amp; parameter mismatch');
     expect(html).toContain('CRITICAL');
-    expect(html).toContain('FixoraFoundation');
+    expect(html).toContain(BRANDING.PUBLISHER_ID);
 
     expect(vscode.env.openExternal).toHaveBeenCalled();
     expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
