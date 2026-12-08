@@ -3,7 +3,7 @@
 > **Project Working Title:** Revion (Professional AI Developer Tool)  
 > **Marketplace Identity (Preserved):** `FixoraFoundation.fixora-ai` (`name: fixora-ai`, `publisher: FixoraFoundation`)  
 > **Repository:** `https://github.com/krishna-Deshmukh13/Fixora-AI---Extension`  
-> **Author:** Krishna Deshmukh  
+> **Authors:** Krishna Deshmukh & Nida Latif  
 > **Target Version:** 0.2.0  
 > **Date:** November 2026  
 > **Status:** Stage 00 — Baseline Audit & Rebuild Blueprint Complete  

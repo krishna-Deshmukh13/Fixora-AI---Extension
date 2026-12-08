@@ -5,10 +5,20 @@
   "version": "1.0.0",
   "publisher": "Revion",
   "author": {
-    "name": "Krishna Deshmukh",
+    "name": "Krishna Deshmukh & Nida Latif",
     "email": "krishnadeshmukh721@gmail.com",
     "url": "https://www.linkedin.com/in/krishnadeshmukh13"
   },
+  "contributors": [
+    {
+      "name": "Krishna Deshmukh",
+      "email": "krishnadeshmukh721@gmail.com",
+      "url": "https://www.linkedin.com/in/krishnadeshmukh13"
+    },
+    {
+      "name": "Nida Latif"
+    }
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/krishna-Deshmukh13/Fixora-AI---Extension.git"

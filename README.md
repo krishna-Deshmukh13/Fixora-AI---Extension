@@ -88,7 +88,7 @@
 
 ## 📌 Executive Summary
 
-**Revion** is a production-grade developer tool for Visual Studio Code authored from scratch by **Krishna Deshmukh**. It eliminates the friction of juggling multiple separate extensions (Error Lens, ESLint, Prettier, CodeMetrics, and AI assistants) by unifying them into a single, cohesive, high-performance developer workspace.
+**Revion** is a production-grade developer tool for Visual Studio Code co-authored from scratch by **Krishna Deshmukh & Nida Latif**. It eliminates the friction of juggling multiple separate extensions (Error Lens, ESLint, Prettier, CodeMetrics, and AI assistants) by unifying them into a single, cohesive, high-performance developer workspace.
 
 Built with strict **TypeScript**, **VS Code Extension API**, and local AST parsing, Revion features **4 offline core engines** that run with zero internet latency, combined with context-aware AI code review powered by **Google Gemini** (Gemini 3.8 Flash) and local **Ollama** models.
 
@@ -253,7 +253,7 @@ All commands are accessible from the Command Palette (`Ctrl + Shift + P`) under 
 
 Revion has been built and tested with industry-standard test-driven engineering:
 - **41 Comprehensive Test Suites**
-- **218 Passing Unit Tests** with 100% pass rate (including Express/EJS mixed-language fixtures, `SmartAnalyzeEngine`, `FixEngine` version/undo/verify checks, and streaming AI fallback tests)
+- **219 Passing Unit Tests** with 100% pass rate (including Express/EJS mixed-language fixtures, `SmartAnalyzeEngine`, `FixEngine` version/undo/verify checks, and streaming AI fallback tests)
 - **Zero-Dependency VSIX Packaging**: Bundled via Esbuild into an ultra-lean binary (~3.67 MB with zero sourcemap leakage).
 
 To run the test suite locally:
@@ -265,10 +265,10 @@ npm test
 
 ---
 
-## 👨‍💻 Developer & Author
+## 👨‍💻 Developers & Authors
 
-- **Author**: Krishna Deshmukh
-- **Publisher**: `FixoraFoundation` (Marketplace: `Fixora.foundation`)
+- **Authors**: Krishna Deshmukh & Nida Latif
+- **Publisher**: `Revion`
 - **Email**: [krishnadeshmukh721@gmail.com](mailto:krishnadeshmukh721@gmail.com)
 - **LinkedIn**: [https://www.linkedin.com/in/krishnadeshmukh13](https://www.linkedin.com/in/krishnadeshmukh13)
 - **Repository**: [https://github.com/krishna-Deshmukh13/Fixora-AI---Extension](https://github.com/krishna-Deshmukh13/Fixora-AI---Extension)
