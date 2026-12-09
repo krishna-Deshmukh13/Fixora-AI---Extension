@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the "Fixora AI" (Revion) extension are documented in this file.
+All notable changes to **Revion** (`Revion.revion`) are documented in this file.
 
 ---
 
@@ -27,7 +27,7 @@ All notable changes to the "Fixora AI" (Revion) extension are documented in this
 - **Google Gemini 3.8 Flash & Streaming 404 Auto-Fallback**: Defaults to `gemini-3.8-flash` and dynamically recovers from retired model 404 errors in both batch and streaming chat modes.
 
 #### 5. Verified Quality Baseline
-- **41 Test Suites / 218 Passing Unit Tests** (`npm test`), zero TypeScript/compile errors, clean `3.68 MB` VSIX build.
+- **41 Test Suites / 219 Passing Unit Tests** (`npm test`), zero TypeScript/compile errors, clean standalone VSIX build co-authored by Krishna Deshmukh & Nida Latif.
 
 ---
 

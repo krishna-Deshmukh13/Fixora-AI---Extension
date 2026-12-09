@@ -12,7 +12,12 @@ vitest.config.ts
 **/*.map
 node_modules/**
 !dist/extension.js
-!media/**
+media/**
+!media/icon.png
+!media/icon.svg
+!media/publisher-icon-128.png
+!media/dashboard.js
+!media/styles.css
 !package.json
 !README.md
 !LICENSE

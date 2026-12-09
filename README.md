@@ -28,61 +28,22 @@
 
 ---
 
-## 📸 Live Product Showcase
+## 🔄 The Revion Workflow (`Find → Understand → Preview → Fix → Verify`)
 
-<div align="center">
-  <h3>⚡ Revion Live In Action (Visual Studio Code)</h3>
-  <p><em>Real-world demonstration inside a live full-stack codebase (<code>AirBnb_Clone</code>), featuring the unified Activity Bar control center, inline diagnostic decorations, and status bar monitor.</em></p>
-  <a href="media/fixora-vscode-live-ui.png" target="_blank">
-    <img src="media/fixora-vscode-live-ui.png" alt="Revion Live In-Editor Experience" width="100%" style="max-width: 960px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);" />
-  </a>
-  <p><sub><em>(Click any image to view in full 2K Ultra HD resolution)</em></sub></p>
-</div>
+Revion replaces scattered lint popups and confusing menus with one guided developer workflow inside a clean 4-tab sidebar (**Overview · Issues · Assistant · History**):
 
-<br>
+1. **Find**: Run unified **Analyze Code** (`fixora.analyzeCode`) across your active file, selection, workspace, or Git changes — running fast local AST, security, and mixed-template diagnostics before optional AI review.
+2. **Understand**: Open plain-English **Explain** breakdowns (What is wrong, Why it happens, Impact, Recommended solution) in **Beginner Mode**, or inspect full stack traces & metrics in **Advanced Mode**.
+3. **Preview**: Inspect minimal, multi-line native VS Code side-by-side diff previews (`vscode.diff`) before touching any source code.
+4. **Fix**: Apply validated patches safely with `documentVersion` conflict checks and instant 1-click **Undo**.
+5. **Verify**: Automatically recheck diagnostics after applying edits and run project tests (with explicit user confirmation) to confirm resolution.
 
-<div align="center">
-  <table width="100%" style="border-collapse: collapse; border: none;">
-    <tr>
-      <td width="36%" align="center" valign="top" style="padding: 10px; border: none;">
-        <h4>🎛️ Unified Control Center</h4>
-        <a href="media/fixora-sidebar-panel.png" target="_blank">
-          <img src="media/fixora-sidebar-panel.png" alt="Revion Sidebar Panel" width="100%" style="max-width: 320px; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,0.25);" />
-        </a>
-        <br>
-        <p align="left">
-          <sub>
-            <strong>Real-Time Feature Controls:</strong><br>
-            • ⚡ <strong>Error Lens:</strong> Inline & gutter diagnostics<br>
-            • 🧠 <strong>Complexity Lens:</strong> Cyclomatic CC badges<br>
-            • 🔍 <strong>Real-Time Linter:</strong> Multi-lang AST checks<br>
-            • ✨ <strong>Prettier Formatter:</strong> Silent auto-healing<br>
-            • 🤖 <strong>AI Actions:</strong> 1-click code reviews & audits
-          </sub>
-        </p>
-      </td>
-      <td width="64%" align="center" valign="top" style="padding: 10px; border: none;">
-        <h4>🔍 VS Code Marketplace Discoverability</h4>
-        <a href="media/vscode-search-highlight.png" target="_blank">
-          <img src="media/vscode-search-highlight.png" alt="Revion in VS Code Extensions Marketplace" width="100%" style="max-width: 520px; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,0.25);" />
-        </a>
-        <br>
-        <p align="center">
-          <sub><strong>Top Search Result:</strong> Live, verified, and installable directly inside VS Code under <code>FixoraFoundation.fixora-ai</code></sub>
-        </p>
-        <br>
-        <h4>📊 Official Publisher Analytics</h4>
-        <a href="media/marketplace-live.png" target="_blank">
-          <img src="media/marketplace-live.png" alt="Visual Studio Marketplace Analytics" width="100%" style="max-width: 560px; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,0.25);" />
-        </a>
-        <br>
-        <p align="center">
-          <sub><strong>Verified Publisher Dashboard:</strong> Active developer adoption and verified publishing pipeline.</sub>
-        </p>
-      </td>
-    </tr>
-  </table>
-</div>
+### 🗂️ Sidebar Highlights
+
+- **Overview Tab**: Displays active file, detected language/framework (React, Express, EJS, Python, Java, etc.), Error/Warning/Suggestion totals, top priority issue, and a single primary **Analyze Code** action.
+- **Issues Tab**: Prioritized findings filtered by Error, Warning, Security, Performance, or All, with inline **Explain**, **Preview Fix**, and **Ignore** controls.
+- **Assistant Tab**: Context-aware AI chat (Google Gemini / local Ollama) with inspectable & removable context pills (`File`, `Problems`, `Git Diff`, `Attach File`) and client-side secret redaction.
+- **History Tab**: Local timestamped analysis sessions with search, severity summaries, and clean JSON/HTML export.
 
 ---
 
@@ -115,15 +76,15 @@ flowchart TD
 
     subgraph AICloud ["Context-Aware AI Layer"]
         SecretScrubber[Client-Side Privacy Scrubber\nAPI Keys / Secrets Masked]
-        Gemini[Google Gemini API / Ollama Local\n2.0 Flash / 1.5 Pro]
-        ExplainEngine[7-Question Root Cause Explainer]
+        Gemini[Google Gemini API / Ollama Local\nGemini 3.8 Flash / Local Models]
+        ExplainEngine[4-Part & Deep Error Explainer]
     end
 
     subgraph Presentation ["Interactive VS Code Presentation Layer"]
         InlineDeco[Inline End-of-Line Diagnostic Lens]
         RightDeco[Right-Side Function CC Badges: ⚡ CC: X]
         Lightbulb[💡 QuickFix Actions: Ctrl + .]
-        SidebarUI[Activity Bar Webview with Feature Toggles]
+        SidebarUI[4-Tab Sidebar: Overview / Issues / Assistant / History]
         DiffView[Side-by-Side Diff Preview]
     end
 
@@ -190,9 +151,9 @@ When you need high-level architectural insight, Revion taps into **Google Gemini
 - **GitHub Pull Request Review**: Reviews open PRs directly inside VS Code by fetching unified diffs via the GitHub API, attaching findings to modified lines, and providing safe comment preview before posting.
 - **Dependency Vulnerability Auditor**: Scans `package.json` and `requirements.txt` for known high-risk CVEs (Log4Shell, Prototype Pollution, SSRF, JWT RCE, Open Redirect) with evidence-backed remediation advice.
 - **Automated Unit Test Generator**: Detects your project's test framework (Vitest, Jest, Pytest, JUnit) and synthesizes high-coverage unit tests with preview in a dedicated editor tab.
-- **Workspace Health Dashboard**: Computes an objective quality score (0–100) based on diagnostic distribution, Cyclomatic Complexity averages, and hotspot functions without fabricated trends.
+- **Workspace Health Dashboard**: Summarizes actual collected diagnostics, severity distribution, Cyclomatic Complexity averages, and hotspot functions without fabricated trends.
 - **OWASP Security Audit**: Scans for SQL injection, Cross-Site Scripting (XSS), command injection, and insecure deserialization.
-- **7-Question Error Explanations**: Answers *What happened?*, *Why did it happen?*, *Where is it?*, *What is the root cause?*, and *How do I fix it?* with verified copyable code.
+- **Guided Error Explanations**: Answers *What is wrong?*, *Why is it happening?*, *Impact*, and *Recommended solution* with verified copyable code.
 - **Atomic Diff Previews**: Inspect side-by-side visual diffs before applying any change. Fixes are applied cleanly through VS Code's `WorkspaceEdit` with zero full-file overwrites.
 - **100% Client-Side Secret Redaction**: All API keys, passwords, and tokens are scrubbed locally into `[REDACTED_SECRET]` before hitting the network.
 
@@ -224,6 +185,7 @@ All commands are accessible from the Command Palette (`Ctrl + Shift + P`) under 
 
 | Command | Identifier | Shortcut |
 | :--- | :--- | :--- |
+| **Analyze Code (Smart Run)** | `fixora.analyzeCode` | — |
 | **Review Selected Code** | `fixora.reviewSelection` | `Ctrl+Alt+R` (`Cmd+Alt+R`) |
 | **Explain Selected Error** | `fixora.explainError` | `Ctrl+Alt+E` (`Cmd+Alt+E`) |
 | **Toggle Error Lens** | `fixora.toggleInlineDiagnostics` | `Alt+E` |
@@ -254,7 +216,7 @@ All commands are accessible from the Command Palette (`Ctrl + Shift + P`) under 
 Revion has been built and tested with industry-standard test-driven engineering:
 - **41 Comprehensive Test Suites**
 - **219 Passing Unit Tests** with 100% pass rate (including Express/EJS mixed-language fixtures, `SmartAnalyzeEngine`, `FixEngine` version/undo/verify checks, and streaming AI fallback tests)
-- **Zero-Dependency VSIX Packaging**: Bundled via Esbuild into an ultra-lean binary (~3.67 MB with zero sourcemap leakage).
+- **Zero-Dependency VSIX Packaging**: Bundled via Esbuild into a compact standalone extension package with zero sourcemap leakage.
 
 To run the test suite locally:
 ```bash
@@ -267,10 +229,20 @@ npm test
 
 ## 👨‍💻 Developers & Authors
 
-- **Authors**: Krishna Deshmukh & Nida Latif
-- **Publisher**: `Revion`
+Revion is co-developed and authored by **Krishna Deshmukh** and **Nida Latif**:
+
+### 1. Krishna Deshmukh
+- **Role**: Co-Author & Lead Developer
 - **Email**: [krishnadeshmukh721@gmail.com](mailto:krishnadeshmukh721@gmail.com)
 - **LinkedIn**: [https://www.linkedin.com/in/krishnadeshmukh13](https://www.linkedin.com/in/krishnadeshmukh13)
+
+### 2. Nida Latif
+- **Role**: Co-Author & Developer
+- **Email**: [nidalatif911@gmail.com](mailto:nidalatif911@gmail.com)
+- **LinkedIn**: [https://www.linkedin.com/in/nida-latif-0aa912237](https://www.linkedin.com/in/nida-latif-0aa912237)
+
+### Project Links
+- **Publisher**: `Revion` (`Revion.revion`)
 - **Repository**: [https://github.com/krishna-Deshmukh13/Fixora-AI---Extension](https://github.com/krishna-Deshmukh13/Fixora-AI---Extension)
 
 ---
